@@ -1,0 +1,6 @@
+{
+  "name": "NaukriKit",
+  "description": "Competitive exam question bank, CBT mock tests, PYQs, and speed drills for Indian government exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

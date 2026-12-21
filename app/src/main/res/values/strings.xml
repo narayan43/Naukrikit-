@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">NaukriKit</string>
+    <string name="tagline">Govt Exam Preparation Made Simple!</string>
+    <string name="cd_open_menu">Open navigation drawer</string>
+    <string name="cd_notifications">Session notifications</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_bookmark">Toggle bookmark</string>
+    <string name="cd_report">Report question</string>
+    <string name="cd_close">Close</string>
+</resources>

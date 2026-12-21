@@ -1,0 +1,627 @@
+# NAUKRIKIT Mobile App — Master Engineering & Product Prompt
+
+**Target Mobile Stack:** React Native (Expo SDK 52+, TypeScript, Expo Router, React Native Reanimated, `react-native-svg`, `react-native-gifted-charts` or `victory-native`, `react-native-webview` with bundled KaTeX for Hindi + LaTeX math, `expo-haptics` + `expo-av` for sound/haptic feedback, `AsyncStorage` / `expo-sqlite` for local-first persistence).
+
+---
+
+Build the **NAUKRIKIT** mobile application—a responsive, mobile-first, **clutter-free** Competitive Exam Question Bank & Practice App for Indian Government Exam aspirants (**RRB Station Master / NTPC, RRB ALP, SSC CGL, UP Police Constable/SI, Delhi Police, RPF, UPSSSC**, etc.).
+
+Write every screen, component, service, and data schema in strict TypeScript, matching the exact **NaukriKit Dark Navy** aesthetic, Hindi (`Noto Sans Devanagari`) + LaTeX math rendering, local-first architecture, and feature-for-feature behavior specified below.
+
+---
+
+## 1. App Identity, Architecture & Strict Non-Negotiable Rules
+
+- **App Name:** `NAUKRIKIT` (`NAUKRI` in crisp white `#FFFFFF`, `KIT` in vibrant orange `#FF7A00`, paired with a gold/orange growth-arrow graduation cap emblem).
+- **Tagline:** `Govt Exam Preparation Made Simple!`
+- **Target Audience:** Indian Government competitive exam aspirants (Railway, SSC, Police, State, Banking).
+- **Primary Language:** Hindi (`Noto Sans Devanagari`) + English (`Inter`) with inline/block LaTeX math (`$...$`, `$$...$$`, `\begin{array}`) and optional per-question bilingual toggle (`हिन्दी` / `EN`) when English fields exist.
+- **Architectural Principle (Local-First + Single Master JSON):**
+  - The app must work **100% offline/locally** out of the box using bundled/cached master JSON files (`/cdn-mock/catalog.json`, `/cdn-mock/tests/<test_id>.json`, `/cdn-mock/chapters/<chapter_id>.json`), while remaining structurally ready to plug into **Supabase Auth + Cloudflare Worker + Cloudflare R2** without rewriting any UI.
+  - **One Master File, Two Modes (Simulating Cloudflare Worker Slicing):**
+    - `getTestForMock(testId, subjectFilter?, examMeta?)` strips `correct_answer`, `solution_hindi`, and `solution_en` until submission.
+    - `getTestSolutions(testId)` returns the answer key and Hindi solutions from the exact same master JSON after submission.
+    - `getPracticeBatch(sourceId, batchNumber, batchSize = 5, sourceType, subjectFilter?)` slices 5 questions at a time from the exact same master JSON with answers and solutions attached.
+  - **Offline-Safe Sync Queue:** Every question attempt, test submission, bookmark toggle, and question report is assigned a client-generated UUID (`crypto.randomUUID()` or fallback `nk-${Date.now()}-${rand}`) and written immediately to local persistence first, then queued in `naukrikit_sync_queue_v1` for idempotent `flushPendingSync()` upload to Supabase.
+- **Strict Clutter-Free & Preservation Rules:**
+  - Never add unrequested video reels, live rooms, payment/ad SDKs, or marketing filler.
+  - Never render an exam name as plain text without its logo—always use `<ExamBadge />`.
+  - Keep every optional field (`question_en`, `options_en`, `solution_en`, `di_set_id`) safely optional with zero crashes when absent.
+
+---
+
+## 2. Complete Design System & Visual Tokens
+
+### 2.1 Color Palette (Dark Navy Default & Light Mode)
+
+#### Dark Navy Mode (Default)
+- **Page Background (`--nk-bg`):** `#060B24` (Deep Midnight Navy)
+- **Card Surface (`--nk-surface`):** `#101A3B`
+- **Elevated Surface (`--nk-surface-elevated`):** `#14224A`
+- **Inner / Recessed Container Background:** `#09112E`
+- **Card & Container Border (`--nk-border`):** `#1E2D5A` (`1px` solid)
+- **Primary CTA / Active Accent Gradient:** `#FF7A00` → `#EA580C` (Saffron Orange)
+- **Secondary CTA Gradient:** `#2563EB` → `#1D4ED8` (Royal Blue)
+- **Gold Highlight (`--nk-gold`):** `#FBBF24`
+- **Primary Text (`--nk-text`):** `#FFFFFF`
+- **Secondary / Prose Text:** `#CBD5E1` / `#E2E8F0`
+- **Muted / Label Text (`--nk-text-muted`):** `#94A3B8`
+- **Semantic Status Colors:**
+  - Correct / Success: `#10B981` (`emerald-500`), tint `#10B981` at 15% opacity, text `#6EE7B7` (`emerald-300`) / `#34D399` (`emerald-400`)
+  - Wrong / Error: `#F43F5E` (`rose-500`), tint `#F43F5E` at 15% opacity, text `#FDA4AF` (`rose-300`) / `#FB7185` (`rose-400`)
+  - Warning / Moderate: `#F59E0B` (`amber-500`), text `#FCD34D` (`amber-300`)
+  - Marked for Review (CBT Palette): `#9333EA` (`purple-600`), border `#C084FC` (`purple-400`), marked-only tint `#A855F7` at 25% opacity
+  - Info / Blue Pill Text: `#93C5FD` / `#60A5FA`
+
+#### Light Mode Overrides
+- **Page Background (`--nk-bg`):** `#F1F5F9`
+- **Card Surface (`--nk-surface`):** `#FFFFFF`
+- **Elevated Surface (`--nk-surface-elevated`):** `#E2E8F0`
+- **Inner / Recessed Container Background:** `#F8FAFC`
+- **Border (`--nk-border`):** `#CBD5E1`
+- **Primary Text (`--nk-text`):** `#0F172A`
+- **Secondary Text:** `#334155`
+- **Muted Text (`--nk-text-muted`):** `#64748B`
+- **Important:** Preserve `#FFFFFF` text on all Orange (`#FF7A00` → `#EA580C`) and Blue (`#2563EB` → `#1D4ED8`) gradient CTA buttons even in Light Mode.
+
+### 2.2 Typography & Font-Size Scaling
+- **Font Families:**
+  - Devanagari / Hindi: `NotoSansDevanagari` (`400`, `500`, `600`, `700`, `800`)
+  - Latin / Numbers / UI: `Inter` (`400`, `500`, `600`, `700`, `800`, `900`)
+  - Line Height: `1.65` for body prose so Hindi matras (upper/lower vowel signs) never clip.
+- **User-Configurable Reading Font Size (`AppSettings.fontSize`):**
+  - `small`: base `14px`
+  - `medium` (Default): base `16px`
+  - `large`: base `18px`
+
+### 2.3 Global `<ExamBadge />` & `<ExamLogo />` Specification
+Create a reusable `<ExamBadge exam={exam} size="sm" | "md" | "lg" />` component and enforce it **everywhere** an exam name appears (Home Ongoing Exams, Home Selected Exams, Exam Selector, Mock & PYQ Upper Exam Switcher, Exam Hub Header, CBT Test Runner Header, Result Screen Header, Analysis Recent Attempts Log).
+- **Layout:** Horizontal row (`gap: 12px`, `alignItems: 'center'`), circular `<ExamLogo />` on the left + bold `exam.name` (`numberOfLines={1}`, `ellipsizeMode="tail"`) on the right.
+- **Logo Sizes:** `sm = 36×36`, `md = 44×44`, `lg = 56×56` (rounded circle, `bg-[#09112E]`).
+- **Logo Asset Mapping (`logo_key`):**
+  - `railway` → `/logos/railway.svg` (Fallback: `Train` icon, bg `#1D4ED8`/20, border `#1D4ED8`/50, icon `#60A5FA`)
+  - `ssc` → `/logos/ssc.svg` (Fallback: `Award` icon, bg `#FF7A00`/20, border `#FF7A00`/50, icon `#FF7A00`)
+  - `up_police` → `/logos/up_police.svg` (Fallback: `Shield` icon, bg `#F43F5E`/20, border `#F43F5E`/50, icon `#FDA4AF`)
+  - `rpf` → `/logos/rpf.svg` (Fallback: `Shield` icon, bg `#3B82F6`/20, border `#3B82F6`/50, icon `#93C5FD`)
+  - `delhi_police` → `/logos/delhi_police.svg` (Fallback: `Shield` icon, bg `#0EA5E9`/20, border `#0EA5E9`/50, icon `#7DD3FC`)
+  - `upsssc` → `/logos/upsssc.svg` (Fallback: `Landmark` icon, bg `#10B981`/20, border `#10B981`/50, icon `#6EE7B7`)
+  - `default` → `/logos/default.svg` (Fallback: `Award` icon, bg `#FF7A00`/20, border `#FF7A00`/40, icon `#FBBF24`)
+
+### 2.4 Spacing, Radii & Transitions
+- **Card Radius:** `16px` (`rounded-2xl`) for main cards, `12px` (`rounded-xl`) for inner stat tiles, buttons, and pills, `8px` (`rounded-lg`) for compact badges/chips.
+- **Card Padding:** `16px` (`p-4`) on compact mobile, `20px`–`24px` (`p-5`–`p-6`) on larger surfaces.
+- **Active Selection Ring:** `border-[#FF7A00]` (or `border-[#2563EB]` on Study/Practice) with `#14224A` elevated background and subtle outer glow/ring.
+- **Panel Enter Animation:** `fadeSlideUp` (`220ms ease-out`, `translateY(6px) → 0`, `opacity 0 → 1`).
+
+---
+
+## 3. Complete Navigation Map & Screen Hierarchy
+
+### 3.1 Sticky Top Brand Header
+- **Left:** Hamburger menu button (`☰`, `40×40` rounded-xl `#101A3B` surface, `#1E2D5A` border) opening the **Left Slide-Out Drawer**.
+- **Center:** **NAUKRIKIT** logo (`NaukriKitLogo`, tapping navigates to `Home`).
+- **Right:** Notification Bell button (`#FBBF24` bell with `#FF7A00` unread dot) opening a compact popover/sheet showing session count (`Session: X questions solved. Check Mock Test & PYQs!`).
+
+### 3.2 5-Tab Sticky Bottom Navigation Bar (Mobile Primary Nav)
+Fixed at bottom (`#060B24/95` with `#1E2D5A` top border), active tab highlighted in `#FF7A00` with `#FF7A00/10` pill tint:
+1. **`Home`** (`Home` icon) → `/` (`HomePage`)
+2. **`PYQs`** (`FileText` icon) → `/mock-and-pyqs?mode=pyqs` (`MockAndPyqsPage` with `Previous Year Papers` active)
+3. **`Practice`** (`Target` icon) → `/practice` (`PracticeHubPage`)
+4. **`Study`** (`BookOpen` icon) → `/study` (`ContextualExamListPage` in `study` mode)
+5. **`Analysis`** (`BarChart3` icon) → `/analysis` (`AnalyticsPage`)
+
+### 3.3 Top-Left `☰` Slide-Out Drawer Menu
+Smooth left slide-out drawer (`72%–82%` screen width, max `288px`, `#060B24` background, `#1E2D5A` right border, dark backdrop):
+- **Header:** Compact `NaukriKitLogo` + Close (`X`) button.
+- **Menu Items (Exact Order):**
+  1. `Home` (`Home` icon) → `home`
+  2. `Mock Test & PYQs` (`FileCheck2` icon) → `mock-and-pyqs` (defaults to `Mock Tests` mode)
+  3. `Previous Year Papers` (`FileText` icon) → `previous-year-papers` (opens unified `MockAndPyqsPage` with `mode=pyqs` active)
+  4. `Practice` (`Target` icon) → `practice`
+  5. `Study` (`BookOpen` icon) → `study`
+  6. `Basic Practice` (`Zap` icon) → `basic-practice`
+  7. `Analysis` (`BarChart3` icon) → `analysis`
+  8. `Profile` (`User` icon) → `profile`
+  9. `Manage Exams` (`PlusCircle` icon) → `exam-select`
+- **Footer Card:** `NAUKRIKIT` / `RRB • SSC • UP Police • ALP`.
+
+### 3.4 Active Route / Drawer Sync Rule
+- When `MockAndPyqsPage` is open:
+  - If `mode === 'pyqs'`, highlight **`Previous Year Papers`** in the drawer and **`PYQs`** in the bottom bar.
+  - Otherwise, highlight **`Mock Test & PYQs`** in the drawer.
+
+---
+
+## 4. Exhaustive Screen-by-Screen UI & Interaction Specifications
+
+### Screen 1: Home Screen (`/`)
+Vertical scrollable feed (`gap: 24px`) from top to bottom:
+1. **Top `Basic Practice` Hero Card:**
+   - Gradient `#101A3B → #1B2459 → #7C2D12/40`, `border-[#1E2D5A]`, `rounded-2xl`, `p-6`.
+   - Row of 8 styled math/reasoning symbol chips (`+`, `−`, `×`, `÷`, `√`, `x²`, `x³`, `A = 1`) in `#09112E/90` with `#FBBF24` bold text.
+   - Title: **`Basic Calculation & Speed Drills`**
+   - Subtitle: `Auto-submit mental math, roots, squares & alphabet numbering`
+   - Orange gradient CTA button: **`Start Basic Calculation Practice →`** (navigates to `basic-practice`).
+2. **Explore NaukriKit (3×2 Grid on Mobile):**
+   - Header: `EXPLORE NAUKRIKIT` + right-aligned live pill `{totalAttempted} Qs • {accuracy}% Accuracy` (shown when `totalAttempted > 0`).
+   - 6 Tiles:
+     1. `Study` (`अध्याय व नोट्स`, `BookOpen` gold) → `study`
+     2. `PYPs` (`विगत वर्ष पेपर`, `FileText` white) → `previous-year-papers`
+     3. `Notes` (`PDF कॉन्सेप्ट`, `NotebookPen` gold) → `notes`
+     4. `Tests` (`CBT मॉक टेस्ट`, `BarChart3` white) → `mock-and-pyqs`
+     5. `Practice` (`असीमित प्रश्न`, `Zap` gold) → `practice`
+     6. `Analysis` (`सटीकता व गति`, `TrendingUp` white) → `analysis`
+3. **Auto-Sliding Highlights / Offers Carousel:**
+   - Full-width horizontal pager auto-advancing every **4000ms** (pauses on touch/drag), with clickable/tappable dot indicators at bottom center (`#FF7A00` active pill `w-6`, `white/30` inactive `w-2`).
+   - **4 Exact Slides:**
+     1. Badge `TCS iON CBT Mode` | Title `Full CBT Mock Tests with Negative Marking` | Subtitle `असली परीक्षा टाइमर, प्रश्न पैलेट और रिएक्शन-टाइम ट्रैकिंग के साथ।` | CTA `Start Mock Test` → `tests`
+     2. Badge `Hindi + LaTeX` | Title `Unlimited Hindi + LaTeX Practice & Instant Solutions` | Subtitle `हर प्रश्न का चरणबद्ध हिंदी हल और ऑटो-स्क्रॉल कॉन्सेप्ट नोट्स।` | CTA `Practice Now` → `study`
+     3. Badge `0-Delay Auto-Submit` | Title `Daily Speed Drills — Maths & Reasoning Tricks` | Subtitle `बिना Enter दबाए तेज़ गणना, वर्ग, घन और EJOTY अभ्यास।` | CTA `Launch Speed Drill` → `basic-practice`
+     4. Badge `Frida Exam Bank` | Title `Chapter-Wise PDF Notes & Official PYQs` | Subtitle `RRB, SSC CGL, UP Police और ALP के पिछले वर्षों के प्रश्न।` | CTA `Explore PYQs` → `pyq`
+4. **Conditional `Continue Where You Left Off` & `Smart Coach Insights` Cards (2-card responsive row, hidden if zero history):**
+   - **`Continue Where You Left Off`** (shown if `getAnyActiveTestCache()` or `getLastPracticeSession()` exists):
+     - Blue-tinted card (`border-[#2563EB]/45`), displays active test title + `{remainingMins} mins remaining` (or `lastPractice.label` + `Recent Practice Session`), with blue **`Resume >`** CTA launching straight back into that test or practice session.
+   - **`Smart Coach Insights`** (shown if `evaluateCoachInsight(attempts, testAttempts)` returns non-null):
+     - Orange-tinted card (`border-[#FF7A00]/45`), displays `Brain` icon + `Smart Coach Insights` + dynamic rule message + orange action CTA button.
+5. **Ongoing / Trending Exams:**
+   - Header: `ONGOING EXAMS` + green `Trending Now` pill.
+   - Displays cards for `['rrb_ntpc_graduate', 'ssc_gd', 'up_police_si']` (min height `124px`), each showing `<ExamBadge />`, category pill, `{papers_count} Papers • +{positive_marks}/-{negative_marks}`, and `Explore >` footer. Tapping opens `ExamHubPage` for that exam.
+6. **My Selected Exams (Horizontal Sliding Carousel):**
+   - Header: `MY SELECTED EXAMS ({myExams.length})`.
+   - Horizontal snap-scrolling cards (`w-[265px]`, `min-h-[136px]`), each showing `<ExamBadge />`, `{ex.tests.length} Tests Ready` pill, and `Open >` footer. Tapping opens `ExamHubPage`.
+   - Directly below: dashed-border **`+ Add More Exams`** button opening `ExamSelectionPage`.
+7. **Bottom Homepage Row (2 Cards):**
+   - **Daily Speed Challenge:** `Maths & Reasoning Auto-Drill` + orange **`Play`** button → `basic-practice`.
+   - **Recent Activity:** Shows last test title + `Score: X/Y • Z% Accuracy` (or fallback prompt) + blue **`Resume`** button.
+
+---
+
+### Screen 2: Exam Selector (`/exams/select`)
+- **Header:** Back arrow + `Select Exams` + `{draftIds.length} Selected` orange pill.
+- **Search & Category Filter Card:** Search input (`Search exams (RRB, SSC CGL, UP Police...)`) + horizontal category pills (`All (N)`, `Railway`, `SSC`, `Police`, `State`).
+- **Exam List:** Grid/list of all catalog exams rendered with `<ExamBadge size="sm" />` and a `+` / `✓` toggle button. Active selection uses `#14224A` surface and `#FF7A00` border.
+- **Sticky Bottom CTA:** Full-width orange **`Save & Continue ({draftIds.length})`** button (disabled if 0 selected), persists `nk_my_exams_v1` and returns to `Home`.
+
+---
+
+### Screen 3: Unified `Mock Test & Previous Year Papers` (`/mock-and-pyqs`)
+- **Row 1 — Header:** `Mock Test & Previous Year Papers` + Hindi subtitle `परीक्षा चुनें और Mock Tests, Previous Year Papers, Sectional या Chapter-Wise टेस्ट शुरू करें`.
+- **Row 2 — Upper Exam Switcher Bar:** Horizontal scrollable `<ExamBadge size="sm" />` pills for `myExams` (first exam pre-selected by default) + dashed `+ Add` pill at the end. Tapping any exam pill immediately updates all stats and test cards below.
+- **Row 3 — 4 Mode Pills:**
+  1. `Mock Tests` (`mode = 'mock'`)
+  2. `Previous Year Papers` (`mode = 'pyqs'`)
+  3. `Sectional` (`mode = 'sectional'`)
+  4. `Chapter-Wise` (`mode = 'chapter'`)
+- **Row 4 — Compact 3-Column Stats Bar:**
+  - `Available: {mockTestsList.length} Mock • {pypList.length} PYPs`
+  - `Pattern: {total_questions} Qs • {total_duration_minutes} Mins`
+  - `Marking: +{positive_marks} / -{negative_marks}` (or `No Negative`)
+- **Launch Cards Grid:**
+  - `Mock Tests`: Cards with `Mock Test` badge, `t.title`, `{t.question_count} Qs • {activeExam.total_duration_minutes} Mins`, and orange `Start` button.
+  - `Previous Year Papers`: Cards with `Previous Year Paper` badge, `paper.title`, `{paper.question_count} Qs • {activeExam.total_duration_minutes} Mins`, and orange `Start` button.
+  - `Sectional`: One card per subject in `examSubjects`, showing `{sub.name_hindi}`, `{testQuestionCount} Qs • {proportionalMinutes} Mins`, and orange `Start` button.
+  - `Chapter-Wise`: Subject filter pills + chapter cards showing `{ch.name_hindi}`, `{testQuestionCount} Qs • {proportionalMinutes} Mins`, and orange `Start` button.
+
+---
+
+### Screen 4: Practice Hub (`/practice`)
+Matches the exact sleek 4-row layout of `/mock-and-pyqs`:
+- **Row 1 — Header:** `Practice — Unlimited Question Bank` + Hindi subtitle `परीक्षा चुनें और विषय या अध्याय के अनुसार तुरंत उत्तर व हल के साथ अभ्यास करें`.
+- **Row 2 — Upper Exam Switcher Bar:** Horizontal `<ExamBadge size="sm" />` pills + `+ Add`.
+- **Row 3 — Subject Pills + Question Scope Chips:**
+  - Left/Main pills: `All` (default active) + each `examSubjects` (`sub.name_hindi`).
+  - Right/Secondary segmented chips: `All Qs` | `Wrong / Unattempted` | `Saved`.
+- **Row 4 — Compact 3-Column Stats Bar:**
+  - `Available: {examQuestions.length} Questions`
+  - `Subjects: {examSubjects.length} Subjects`
+  - `Saved: {savedInExamCount} • Wrong: {wrongCount}`
+- **Direct Launch Cards Grid:**
+  - When `All` is active:
+    - Highlighted first card (`Mixed Practice` / `All Subjects & All Chapters`, `{examQuestions.length} Qs • Instant Solutions`, blue `Practice` button).
+    - Remaining cards: One card per subject (`{sub.name_hindi} — All Chapters`, `{subQCount} Qs • Instant Mode`, orange `Practice` button).
+  - When a specific subject is active:
+    - Highlighted first card (`All Chapters` / `All {activeSubject.name_hindi} Chapters (सभी अध्याय)`, `{subjectQuestionsCount} Qs • Mixed Chapters`, blue `Practice` button).
+    - Remaining cards: One card per chapter (`{ch.name_hindi}`, `{chQCount} Qs • Instant Mode`, optional `Notes` icon button opening `NotesModal`, and orange `Practice` button).
+
+---
+
+### Screen 5: Dedicated Exam Hub (`/exam/:examId`)
+100% scoped to the selected `exam`:
+- **Upgraded Exam Info Banner:**
+  - Top row: Back button + `<ExamBadge size="lg" />` + `exam.subtitle`.
+  - Bottom 4-tile Stats Strip:
+    1. **Total Tests:** `{mockTestsList.length + pyqTestsList.length} Tests` (`{mock} Mock • {pyq} Previous Year Papers`)
+    2. **Exam Pattern:** `{exam.total_questions} Qs • {exam.total_duration_minutes} Mins`
+    3. **Marking Scheme:** `+{exam.positive_marks} / -{exam.negative_marks}` (or `No Negative`)
+    4. **Subjects:** `{examSubjects.length} Subjects`
+- **3-Tab Segmented Switcher:** `Tests` (orange) | `Practice` (blue) | `Study` (orange).
+- **Tab 1 (`Tests`):** 4 horizontal pills (`Previous Year Papers` default active, `Mock Tests`, `Sectional`, `Chapter-Wise`) with proportional timers on Sectional & Chapter-Wise.
+- **Tab 2 (`Practice`):** Subject filter row (`All` + `examSubjects`). `All` shows `All Subjects & All Chapters` card; selecting a subject shows `All Chapters (सभी अध्याय)` at top + individual chapter cards below.
+- **Tab 3 (`Study`):** Subject filter row (first subject pre-selected by default) + chapter cards with two buttons: **`PDF`** (orange tint) and **`Doc / HTML`** (blue tint), both opening `NotesModal`.
+
+---
+
+### Screen 6: `Study` Exam-Picker Page (`/study`)
+- **Hero Banner:** `Study — Select an Exam` + description + `+ Add More Exams` button.
+- **Horizontal Exam Carousel:** Taller cards (`min-h-[155px]`), entire card clickable to select/highlight (`border-[#2563EB]`), inline `Open Study →` button jumps straight to `ExamHubPage` on `study` tab.
+- **Selected Exam Overview Panel:** Large `<ExamBadge size="lg" />`, 4 stat tiles (`Subjects Covered`, `Chapter Notes`, `Practice Bank`, `Study Mode`), and full-width blue CTA **`Go to {exam.name} Study →`**.
+- **Supporting Sections Below:** `Quick-Start Chapters for {short_name}` (with `Notes` & `Practice` buttons) + 2-column footer (`Study Mode Highlights` & `Recent Activity`).
+
+---
+
+### Screen 7: Time-Locked CBT Test Runner (`MockTestPage`)
+3 stages: `setup` → `running` → `result`.
+1. **Setup Stage:** Exam selector cards (`<ExamBadge />`), **Shuffle Qs & Options: ON/OFF** toggle (default `ON`), and available tests list with `Start`.
+2. **Running CBT Stage:**
+   - **Top Header:** `<ExamBadge size="sm" />`, `{testTitle} • Q {currentIndex + 1}/{total}`, Countdown Timer (`MM:SS`), Mobile `Palette` button, and orange `Submit` button.
+   - **Crash-Safe Timer & State:** Compute remaining time from `endTimeTimestamp - Date.now()` every second (survives app kill/backgrounding). Persist `ActiveTestCacheState` to local storage every tick (`nk_active_test_${testId}`). Auto-submit immediately when `remainingSeconds === 0`.
+   - **DI Split/Compact View:** If `activeQ.di_set_id` is set, render `<DIChartCard compact />` (Hindi passage + Recharts/SVG BarChart) above the question on mobile (or left pane on tablet/landscape).
+   - **Question Card:** `Question No. X`, live `Reaction Timer: Xs`, `<MathText />` question, shuffled options labeled `A, B, C, D` (always graded by underlying `OptionKey` `'a'|'b'|'c'|'d'`, never display index!).
+   - **Action Row:** `Mark Review` toggle (purple), `Clear` response, `Prev`, and orange `Save & Next`.
+   - **TCS iON Question Palette (Bottom Sheet on mobile):** Grid of numbered buttons color-coded by 5 states:
+     - Not Visited: `#09112E` (`border-[#1E2D5A]`)
+     - Answered: `#059669` (`emerald-600`)
+     - Not Answered (Visited): `#E11D48/80` (`rose-600/80`)
+     - Marked for Review (Unanswered): `#A855F7/25` (`border-purple-500`)
+     - Marked for Review + Answered: `#9333EA` (`purple-600`)
+     - Current Question Ring: `2px` `#FBBF24` border.
+   - **Submit Confirmation Modal:** Shows 4 count tiles (`Answered`, `Not Answered`, `Marked for Review`, `Not Visited`) with `Resume Test` and `Confirm Submit`.
+
+---
+
+### Screen 8: 3-Tab Post-Test Result Screen (`MockTestPage` Stage 3)
+Header shows `<ExamBadge />`, `testTitle`, and `नया मॉक टेस्ट दें` button, followed by a 3-tab switcher:
+1. **`Summary` Tab:**
+   - 4 KPI Cards: `Final Score` (`netScore / maxScore` + `%`), `Accuracy` (`acc%` + `C/W/S`), `Total Time` (`mm:ss`), `Avg Time / Q` (`Xs` + `±delta vs last test`).
+   - `Score History Trend` LineChart (shown when `priorExamScores.length > 1`).
+2. **`Analysis` Tab:**
+   - **Subject-Wise Breakdown Table:** Columns `Subject | Att | Corr | Wrong | Skip | Marks | Time`, highlighting the weakest subject row with a `Weakest` rose badge.
+   - **Subject Accuracy (%) BarChart** with numeric `LabelList` on top of bars.
+   - **Top 5 "Time Sink" Questions:** Sorted descending by `timeSpentSeconds`; tapping any item switches to `Solutions` tab and scrolls straight to that question.
+3. **`Solutions` Tab:**
+   - Filter pills: `All (N)`, `Wrong (N)`, `Skipped (N)`, `Marked`.
+   - Prominent orange **`Retake Wrong & Skipped Questions (N)`** CTA launching `FreePracticePage` with `retakeQuestionIds`.
+   - Each question card shows `Q.X • Ys`, status badge (`Correct` / `Skipped` / `Marked: X`), `View Study Note` button, `Report Question` flag button, question text, correct answer, and `<MathText />` Hindi solution.
+
+---
+
+### Screen 9: Reels-Style `Practice` Runner (`FreePracticePage`)
+**Strict Single-Card Reel Experience (No multi-card Feed View, no visible Batch X/Y UI):**
+- **Slim 1-Row Sticky Top Bar:** Back button, `<ExamBadge size="sm" />` (tablet+), active context pill (`All Subjects` / subject / chapter / `Retake Missed`), progress counter (`Q {activeSlideIdx + 1} / {filteredQuestions.length}` or `Done`), and **`Filters`** button (with active filter count badge).
+- **Collapsible `Filters` Modal/Sheet:**
+  - `Subject`: `All` + subjects
+  - `Chapter`: `All Chapters` + subject chapters
+  - `Question Status`: `All Qs` | `Wrong / Unattempted` | `Saved (N)`
+  - `Difficulty` (`ALL`, `Example`, `Exercise_Easy`, `Moderate`, `Tough`) & `Type` dropdowns.
+- **Vertical Snap Reel (`pagingEnabled` / `snap-y snap-mandatory`):**
+  - **Strictly 1 question card per screen.**
+  - **Conflict-Free Inner Scroll:** Each slide wraps an inner scrollable container so long DI charts + Hindi + LaTeX solutions scroll smoothly inside the card without accidentally snapping away; reaching bottom/swiping up advances to the next slide.
+  - **Silent Background Prefetch:** Load 5 questions initially via `getPracticeBatch(..., 1, 5, ...)`; whenever `activeSlideIdx >= loadedQuestions.length - 2`, silently prefetch the next 5 questions in the background.
+  - **Per-Question Stopwatch:** Starts ticking **only** when the card is the active visible slide (`IntersectionObserver` / `onViewableItemsChanged`), and **locks immediately** on option tap, persisting a `UserAttempt` with UUID.
+  - **Card Actions:**
+    - Meta row: `Q.{idx + 1}`, Difficulty badge, `question_type` pill, live/locked `{timerDisplay}s` pill, optional Bilingual toggle (`हिन्दी` / `EN`, hidden if `question_en` is absent), Bookmark toggle (`naukrikit_bookmarks`), Report Flag (`ReportQuestionModal`).
+    - Instant reveal on tap: green/rose option highlight + expands `चरणबद्ध हिंदी हल ({solution_source})`.
+    - Bottom bar: `View Concept Note` blue button (`NotesModal` scrolled to `note_page_number`) + `↑ Swipe up for next question` cue after answering (or `exam_pyq_tag` before answering).
+- **End-of-Set Reel Card:** Shown as the final slide after the last question, displaying `Set Complete!`, `{sessionAnswered} Attempted • {sessionAccuracy}% Accuracy • {sessionAvgTime}s Avg`, **`Continue to Next Chapter ↑`** (orange), and **`Practice All Chapters`** (blue).
+
+---
+
+### Screen 10: `Basic Practice` Speed Drills (`BasicPracticePage`)
+100% client-side (0 DB/network calls):
+- **Top Subject Switcher:** `Maths (Quick Calc)` | `Reasoning (Alphabet)`.
+- **Sub-Tabs + Live HUD:** `Practice` | `Study (Tricks)`, alongside `Streak` (`Flame` orange), `Avg Time` (`Clock` gold), and `Accuracy %` (green).
+- **Sub-Tab 1 (`Practice` — Auto-Submit Drill):**
+  - Topic Pills:
+    - Maths: `Mix All`, `Addition`, `Subtraction`, `Multiply`, `Division`, `Squares`, `Cubes`, `√ Roots`, `∛ Roots`, `× 50 Trick`, `× 25 Trick`, `× 11 Trick`, `Square (..5)`.
+    - Reasoning: `Mix All`, `A=1 .. Z=26`, `Reverse (Z=1)`, `Opposite Pair`.
+  - **Auto-Submit Input:** As soon as `cleanInput.length >= question.answer.length`, immediately evaluate, play sound/haptic feedback (if enabled), flash green border (`380ms` delay before next Q) or red border + `Answer: X` (`750ms` delay before next Q), update streak & stats, and load next question.
+  - **Custom On-Screen Mobile Keypad:** `3×4` numeric grid (`1–9, C, 0, ⌫`) for numeric answers, or `7-column` `A–Z` grid for letter answers.
+- **Sub-Tab 2 (`Study` — Tips & Tricks):**
+  - Renders `BASIC_TRICKS` filtered by subject (`title`, `summary`, `$$formulaLatex$$`, `example`) + full-width orange **`Practice This Trick`** button that switches to `Practice` filtered to `trick.topicId`.
+
+---
+
+### Screen 11: `Analysis` Dashboard (`AnalyticsPage`)
+- **Top Filter Bar:** `All Exams` dropdown/selector + all `myExams`.
+- **4 KPI Cards:** `Total Attempted`, `Overall Accuracy (%)`, `Avg Reaction Time (s)`, `Tests Completed`.
+- **Charts Grid:**
+  1. `Subject-Wise Accuracy (%)` BarChart (colored by `subject.color`).
+  2. `Speed vs. Accuracy Trend` dual-series AreaChart (`Accuracy %` in `#FF7A00`, `Avg Time (s)` in `#2563EB`).
+- **Chapter-Wise Performance Breakdown:** Progress bars per attempted chapter (`>=70%` emerald, `>=45%` gold `#FBBF24`, `<45%` rose).
+- **Recent Test Attempts Log:** List of `scopedTestAttempts` with `<ExamBadge size="sm" />`, title, `Xs/Q`, score pill, and accuracy pill.
+
+---
+
+### Screen 12: `Profile & Settings` (`ProfilePage`)
+- **Header:** `NaukriKit Aspirant` (`Local-First Practice & CBT Profile`).
+- **3 Quick Stat Cards:** `Questions`, `Accuracy %`, `Avg Time (s)`.
+- **App Settings Card:**
+  1. **Theme Mode:** `Dark Navy` | `Light`
+  2. **Hindi / LaTeX Font Size:** `Small` | `Medium` | `Large`
+  3. **Sound & Haptic Feedback:** `ON` | `OFF`
+  4. **Manage Selected Exams:** Blue CTA → `exam-select`
+  5. **Reset Local Progress:** Red-outlined button with inline `Confirm Reset` / `Cancel` confirmation (clears attempts, test attempts, saved Qs, last practice, and active test caches).
+
+---
+
+## 5. Exact Data Models & Local Storage Schema
+
+```typescript
+export type LogoKey = 'railway' | 'ssc' | 'up_police' | 'rpf' | 'delhi_police' | 'upsssc' | 'default';
+export type SolutionSource = 'Book' | 'AI_Generated';
+export type Difficulty = 'Example' | 'Exercise_Easy' | 'Moderate' | 'Tough';
+export type OptionKey = 'a' | 'b' | 'c' | 'd' | 'e';
+
+export interface AppSettings {
+  theme: 'dark' | 'light';
+  fontSize: 'small' | 'medium' | 'large';
+  soundFeedback: boolean;
+}
+
+export interface Subject {
+  id: string;
+  name_hindi: string;
+  name_english: string;
+  slug: 'maths' | 'di' | 'reasoning' | 'gk';
+  color: string;
+}
+
+export interface Chapter {
+  id: string;
+  subject_id: string;
+  name_hindi: string;
+  name_english: string;
+  order_index: number;
+}
+
+export interface CatalogTestRef {
+  test_id: string;
+  title: string;
+  type: 'Mock' | 'PYQ';
+  question_count: number;
+  duration_minutes: number;
+}
+
+export interface CatalogExam {
+  id: string;
+  folder: string;
+  name: string;
+  short_name: string;
+  subtitle: string;
+  category: 'Railway' | 'SSC' | 'Police' | 'State' | 'Banking';
+  logo_key: LogoKey;
+  papers_count: number;
+  questions_count: number;
+  total_questions: number;
+  total_duration_minutes: number;
+  marks_per_question: number;
+  negative_marking: number;
+  positive_marks: number;
+  negative_marks: number;
+  duration_minutes: number;
+  syllabus_exam_id: string;
+  tests: CatalogTestRef[];
+}
+
+export interface DISet {
+  id: string;
+  chapter_id: string;
+  title_hindi: string;
+  passage_hindi: string;
+  chart_title: string;
+  y_axis_label: string;
+  series: { key: string; name: string; color: string }[];
+  data: { year: string; [key: string]: string | number }[];
+}
+
+export interface Question {
+  id: string;
+  chapter_id: string;
+  di_set_id?: string;
+  question_hindi: string;
+  question_en?: string;
+  options: Partial<Record<OptionKey, string>>;
+  options_en?: Partial<Record<OptionKey, string>>;
+  correct_answer: OptionKey;
+  solution_hindi: string;
+  solution_en?: string;
+  solution_source: SolutionSource;
+  difficulty: Difficulty;
+  question_type: string;
+  exam_pyq_tag: string;
+  note_page_number: number;
+}
+
+export type StrippedQuestion = Omit<Question, 'correct_answer' | 'solution_hindi' | 'solution_en'>;
+
+export interface UserAttempt {
+  id: string;
+  question_id: string;
+  mode: 'mock' | 'pyq' | 'practice';
+  selected_option: OptionKey | null;
+  is_correct: boolean;
+  time_taken_seconds: number;
+  attempted_at: string;
+}
+
+export interface TestAttemptPayload {
+  id: string;
+  test_id: string;
+  exam_id: string;
+  title: string;
+  score: number;
+  max_score: number;
+  accuracy: number;
+  total_time_seconds: number;
+  submitted_at: string;
+  answers_json: Record<string, {
+    selected_option: OptionKey | null;
+    is_correct: boolean;
+    time_taken_seconds: number;
+    marked_for_review: boolean;
+  }>;
+}
+
+export interface ActiveTestCacheState {
+  testId: string;
+  examId?: string;
+  title?: string;
+  currentIndex: number;
+  endTimeTimestamp: number;
+  remainingSeconds: number;
+  questionOrder?: string[];
+  optionOrderMap?: Record<string, OptionKey[]>;
+  qStates: Record<string, {
+    selectedOption: string | null;
+    visited: boolean;
+    markedForReview: boolean;
+    timeSpentSeconds: number;
+  }>;
+  updatedAt: string;
+}
+
+export interface QuestionReport {
+  id: string;
+  question_id: string;
+  reasons: string[];
+  note?: string;
+  created_at: string;
+}
+
+export interface NotePage {
+  chapter_id: string;
+  page_number: number;
+  title_hindi: string;
+  question_types: string[];
+  formulas: { label: string; latex: string }[];
+  concept_hindi: string;
+  solved_example: { problem_hindi: string; steps_hindi: string; answer_hindi: string };
+}
+
+export interface BasicTrickItem {
+  id: string;
+  subject: 'maths' | 'reasoning';
+  topicId: string;
+  title: string;
+  summary: string;
+  formulaLatex: string;
+  example: string;
+}
+```
+
+### Local Persistence Keys
+- `nk_my_exams_v1` — `string[]` (defaults to `['rrb_station_master', 'ssc_cgl', 'up_police_constable']`)
+- `nk_settings_v1` — `AppSettings` (`{ theme: 'dark', fontSize: 'medium', soundFeedback: true }`)
+- `naukrikit_user_attempts_v1` — `UserAttempt[]`
+- `nk_test_attempts_v1` — `TestAttemptPayload[]`
+- `nk_active_test_<testId>` — `ActiveTestCacheState`
+- `naukrikit_last_practice_v1` — `LastPracticeSession`
+- `naukrikit_bookmarks` — `string[]`
+- `naukrikit_reports` — `QuestionReport[]`
+- `naukrikit_sync_queue_v1` — `SyncQueueItem[]` (capped at last 500 items)
+
+---
+
+## 6. Exact Formulas, Algorithms & Rule Engines
+
+### 6.1 Proportional Timer Formula
+```ts
+export function calculateSubjectTime(
+  examTotalMinutes: number,
+  examTotalQuestions: number,
+  subjectQuestions: number
+): number {
+  if (subjectQuestions <= 0 || examTotalQuestions <= 0 || examTotalMinutes <= 0) return 1;
+  return Math.max(1, Math.round((subjectQuestions / examTotalQuestions) * examTotalMinutes));
+}
+```
+
+### 6.2 Score & Negative Marking (Graded by Option ID, Never Array Index)
+```ts
+const score = Number((correctCount * positiveMarks - wrongCount * negativeMarks).toFixed(2));
+const maxScore = totalQuestions * positiveMarks;
+const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+```
+When shuffling options, store `optionOrderMap[q.id] = shuffleArray(['a', 'b', 'c', 'd'])`. Render labels `A, B, C, D` by display position, but store `selectedOption = key` (`'a' | 'b' | 'c' | 'd'`) and compare `selectedOption === solution.correct_answer`.
+
+### 6.3 Smart Coach Rule Engine (Exact Priority Order)
+1. **No history:** `attempts.length === 0 && testAttempts.length === 0` → `null` (card hidden).
+2. **Slow Speed:** Take last 20 attempts; if `>= 5` and `avg(time_taken_seconds) > 60`:
+   - Message: `"Avg speed is >1 min/Q — sharpen calculation speed in Basic Practice."` → CTA: `Open Basic Practice` (`basic-practice`).
+3. **High Skip Rate:** Across up to 3 most recent `testAttempts`, if `totalSkipped / totalQs > 0.2`:
+   - Message: `"You're skipping over 20% of questions — practice option elimination in Practice mode."` → CTA: `Start Practice` (`practice`).
+4. **Weakest Chapter:** Group all `attempts` by `chapter_id`; among chapters with `>= 5` attempts and `accuracy < 50%`, pick the lowest accuracy chapter:
+   - Message: `"Accuracy is ${acc}% in ${chapterName} — revise notes & re-practice."` → CTA: `Open Chapter Notes` (`notes`).
+5. **High Accuracy:** If `attempts.length >= 15` and overall `accuracy > 80%`:
+   - Message: `"Strong accuracy! Challenge yourself with a full timed Mock Test."` → CTA: `Take Mock Test` (`mock-and-pyqs`).
+6. **Fallback:** `"Keep building momentum — review your accuracy and reaction times in Analysis."` → CTA: `View Analysis` (`analysis`).
+
+### 6.4 Basic Practice Generator Ranges
+- `addition`: `a, b ∈ [12, 95]`
+- `subtraction`: `b ∈ [12, 65]`, `a = b + rand(10, 75)`
+- `multiplication`: `a, b ∈ [2, 19]`
+- `division`: `b ∈ [2, 15]`, `q ∈ [3, 25]`, prompt `${b * q} ÷ ${b} = ?`
+- `squares` / `sqrt`: `n ∈ [2, 30]`
+- `cubes` / `cbrt`: `n ∈ [2, 15]`
+- `mul_50`: `n = 2 * rand(4, 48)`
+- `mul_25`: `n = 4 * rand(3, 30)`
+- `mul_11`: `n ∈ [12, 89]`
+- `sq_5`: `a ∈ [1, 9]`, `n = 10a + 5`
+- `alpha_pos` / `reverse_pos` (`27 - pos`) / `opposite_pair` (`chr(64 + 27 - pos)`): `pos ∈ [1, 26]`
+
+---
+
+## 7. Hindi + LaTeX Math Rendering Requirements
+
+- Parse `$$...$$` (block display math) first, then split remaining lines by `\n`, then parse inline `$...$` expressions, `**bold**`, and `` `code` ``.
+- In React Native, render `<MathText />` using a lightweight local KaTeX HTML template inside an auto-sizing `WebView` (for blocks containing `$` / `$$`) and native `<Text>` with `NotoSansDevanagari` for pure-prose paragraphs so list scrolling stays 60fps.
+- Display math blocks (`$$...$$`) must sit inside a `#09112E` (`#F8FAFC` in light mode) container with `1px` `#1E2D5A` border, `10px` border radius, and horizontal scroll (`overflow-x: auto`) so wide `\begin{array}` or fraction equations never clip on narrow phone screens.
+
+---
+
+## 8. Edge Cases, Reliability & Performance Guardrails
+
+- **State Components:** Implement dark-navy `LoadingSkeleton`, `EmptyState` (with optional reset/CTA action), and `ErrorState` (plain-language Hindi message + `Retry` button) so no screen ever renders blank or crashes.
+- **Hardware Back Button During Active Test:** Intercept Android hardware back press during `MockTestPage` (`stage === 'running'`) and open the Submit Confirmation / Exit warning modal instead of discarding the screen.
+- **Reels Gesture Conflict Prevention:** In `FreePracticePage`, wrap each slide's inner content in a nested `ScrollView` (`nestedScrollEnabled={true}`) so tall solutions scroll comfortably before advancing to the next reel card.
+- **Safe Optional Fields:** Guard `question_en`, `options_en`, `solution_en`, and `di_set_id` everywhere.
+
+---
+
+## 9. Recommended Mobile Project Folder Structure
+
+```text
+naukrikit-mobile/
+├── app/                          # Expo Router screens & tabs
+│   ├── (tabs)/                   # 5-tab bottom bar (index, pyqs, practice, study, analysis)
+│   ├── mock-and-pyqs.tsx         # Unified Mock & PYQs hub
+│   ├── exam/[examId].tsx         # Dedicated Exam Hub (Tests | Practice | Study)
+│   ├── exam/select.tsx           # Exam Selector
+│   ├── runner/mock.tsx           # Crash-safe CBT Runner + 3-Tab Result Screen
+│   ├── runner/practice.tsx       # Reels-style Practice Runner
+│   ├── basic-practice.tsx        # Client-side Speed Drills + Tricks
+│   └── profile.tsx               # Settings, Theme, Font Size, Reset
+├── assets/
+│   ├── fonts/                    # Inter & NotoSansDevanagari
+│   ├── logos/                    # railway, ssc, up_police, rpf, delhi_police, upsssc, default
+│   └── cdn-mock/                 # catalog.json, tests/*.json, chapters/*.json
+├── src/
+│   ├── components/               # ExamBadge, ExamLogo, MathText, DIChartCard, NotesModal, ReportQuestionModal, StateFeedback, SideDrawer
+│   ├── services/                 # contentService.ts, syncQueue.ts, storage.ts
+│   ├── utils/                    # coachRules.ts, drillGenerator.ts, soundHaptics.ts
+│   ├── data/                     # basicTricks.ts, notesData.ts, schemaData.ts
+│   ├── theme/                    # tokens.ts (Dark Navy + Light Mode + Font scaling)
+│   └── types/                    # exam.ts
+└── package.json
+```
+
+---
+
+## 10. Phased Build Instructions
+
+1. **Phase 1 — Foundation, Theme & Data Layer:** Set up Expo + TypeScript, load `Inter` and `NotoSansDevanagari` fonts, implement `tokens.ts` (Dark Navy + Light Mode + Font Size scaling), copy `types/exam.ts`, `catalog.json`, `tests/*.json`, `chapters/*.json`, `logos/`, `contentService.ts`, `syncQueue.ts`, and `coachRules.ts`.
+2. **Phase 2 — Core Shared Components:** Build `<ExamLogo />`, `<ExamBadge />`, `<MathText />` (KaTeX + Hindi + markdown), `<DIChartCard />`, `<NotesModal />`, `<ReportQuestionModal />`, and `<StateFeedback />`.
+3. **Phase 3 — Navigation & Home / Discovery Screens:** Build the Sticky Header, 5-Tab Bottom Bar, Top-Left `☰` Slide-Out Drawer, `HomePage` (Basic Practice Hero, Explore Grid, 4s Auto-Sliding Carousel, Continue & Smart Coach cards, Ongoing Exams, Selected Exams Carousel, Bottom Row), and `ExamSelectionPage`.
+4. **Phase 4 — Exam Hubs & Study Mode:** Build `MockAndPyqsPage` (Upper Exam Switcher + 4 Modes + Proportional Timer), `PracticeHubPage` (4-row layout + scope chips), `ContextualExamListPage` (`Study`), and `ExamHubPage` (`Tests | Practice | Study`).
+5. **Phase 5 — Runners & Analytics:** Build `MockTestPage` (Shuffle, Crash-Safe `endTimeTimestamp` persistence, TCS iON Palette, Submit Modal, 3-Tab Result Screen + `Retake Wrong & Skipped`), `FreePracticePage` (1-card vertical snap Reel, silent 5-Q prefetch, `Filters` sheet, per-card stopwatch, End-of-Set card), `BasicPracticePage` (Auto-Submit + On-screen Keypads + Tricks), `AnalyticsPage`, and `ProfilePage`.
+6. **Phase 6 — Verification:** Verify TypeScript compilation (`npx tsc --noEmit`), test Dark/Light mode and Font Size switching, verify `Mock` vs `PYQs` drawer/tab sync, test crash-safe CBT timer recovery after app kill, and verify Reels scroll + Auto-Submit keypad on both Android and iOS devices.
