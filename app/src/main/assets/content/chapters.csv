@@ -1,0 +1,98 @@
+﻿id,subject_id,name_en,name_hi,order,status
+number-system,maths,Number System,संख्या पद्धति,0,live
+simplification,maths,Simplification,सरलीकरण,1,live
+hcf-lcm,maths,HCF and LCM,महत्तम-लघुत्तम,2,live
+percentage,maths,Percentage,प्रतिशत,3,live
+profit-loss-discount,maths,"Profit, Loss and Discount",लाभ-हानि एवं बट्टा,4,live
+interest,maths,Simple and Compound Interest,साधारण एवं चक्रवृद्धि ब्याज,5,live
+ratio-proportion,maths,"Ratio, Proportion and Partnership",अनुपात-समानुपात एवं साझेदारी,6,live
+average,maths,Average,औसत,7,live
+ages,maths,Problems on Ages,आयु संबंधी प्रश्न,8,live
+mixtures-alligation,maths,Mixture and Alligation,मिश्रण एवं एलिगेशन,9,live
+time-work-pipes,maths,"Time, Work and Pipes",समय-कार्य एवं नल-टंकी,10,live
+speed-distance-train,maths,"Speed, Distance, Trains",चाल-दूरी एवं रेलगाड़ी,11,live
+mensuration,maths,Mensuration,क्षेत्रमिति,12,live
+geometry,maths,Geometry,ज्यामिति,13,live
+algebra,maths,Algebra,बीजगणित,14,live
+trigonometry,maths,Trigonometry,त्रिकोणमिति,15,live
+statistics,maths,"Statistics (Mean, Median, Mode)",सांख्यिकी,16,live
+data-interpretation,maths,Data Interpretation,आँकड़ों का विश्लेषण,17,live
+coding-decoding,reasoning,Coding-Decoding,कूट भाषा,18,live
+analogy,reasoning,Analogy,सादृश्यता,19,live
+classification,reasoning,Classification (Odd One Out),वर्गीकरण,20,live
+number-series,reasoning,Number Series,संख्या श्रृंखला,21,live
+letter-series,reasoning,Letter and Alpha-numeric Series,अक्षर श्रृंखला,22,live
+symbol-number-series,reasoning,Symbol-Number Sequences,प्रतीक-संख्या अनुक्रम,23,live
+missing-number,reasoning,Missing Number and Number Sets,लुप्त संख्या,24,live
+math-operations,reasoning,Mathematical Operations,गणितीय संक्रियाएँ,25,live
+blood-relations,reasoning,Blood Relations,रक्त संबंध,26,live
+direction-sense,reasoning,Direction Sense,दिशा ज्ञान,27,live
+ranking-arrangement,reasoning,Ranking and Seating Arrangement,क्रम एवं बैठक व्यवस्था,28,live
+puzzle,reasoning,Puzzles,पहेली,29,live
+syllogism,reasoning,Syllogism,न्याय निगमन,30,live
+statement-conclusion,reasoning,Statements and Data Sufficiency,कथन एवं पर्याप्तता,31,live
+venn-diagram,reasoning,Venn Diagrams,वेन आरेख,32,live
+mirror-image,reasoning,Mirror and Water Images,दर्पण एवं जल प्रतिबिंब,33,live
+figure-reasoning,reasoning,Non-verbal Figures,आकृति आधारित तर्क,34,live
+dice,reasoning,Dice and Cubes,पासा,35,live
+calendar-clock,reasoning,Calendar and Clock,कैलेंडर एवं घड़ी,36,live
+word-arrangement,reasoning,Word Formation and Dictionary Order,शब्द निर्माण एवं शब्दकोश क्रम,37,live
+physics-motion,science,Motion and Gravitation,गति एवं गुरुत्वाकर्षण,38,live
+physics-work-energy,science,"Work, Energy, Power and Machines","कार्य, ऊर्जा एवं शक्ति",39,live
+physics-light,science,Light,प्रकाश,40,live
+physics-sound,science,Sound,ध्वनि,41,live
+physics-heat,science,Heat and Temperature,ऊष्मा एवं ताप,42,live
+physics-electricity,science,Electricity,विद्युत,43,live
+chemistry-atoms-molecules,science,Atoms and Molecules,परमाणु एवं अणु,44,live
+chemistry-reactions,science,Chemical Reactions and Solutions,रासायनिक अभिक्रियाएँ,45,live
+chemistry-acids-metals,science,"Acids, Bases, Metals","अम्ल, क्षार एवं धातु",46,live
+chemistry-carbon,science,Carbon and its Compounds,कार्बन एवं उसके यौगिक,47,live
+biology-cell-tissue,science,Cell and Tissues,कोशिका एवं ऊतक,48,live
+biology-life-processes,science,Life Processes,जैव प्रक्रम,49,live
+biology-reproduction,science,Reproduction and Heredity,जनन एवं आनुवंशिकता,50,live
+biology-human-health,science,Human Body and Health,मानव शरीर एवं स्वास्थ्य,51,live
+biology-agriculture-food,science,Agriculture and Food Resources,कृषि एवं खाद्य संसाधन,52,live
+environment,science,Environment and Pollution,पर्यावरण एवं प्रदूषण,53,live
+history,gk,History,इतिहास,54,live
+geography,gk,Geography,भूगोल,55,live
+polity,gk,Polity and Constitution,राजव्यवस्था एवं संविधान,56,live
+law,gk,"Law (IT Act, BNS, BNSS, Environment)",विधि,57,live
+economy,gk,Economy,अर्थव्यवस्था,58,live
+art-culture,gk,Art and Culture,कला एवं संस्कृति,59,live
+science-tech-gk,gk,Science and Technology,विज्ञान एवं प्रौद्योगिकी,60,live
+sports,gk,Sports,खेल,61,live
+awards-books,gk,Awards and Books,पुरस्कार एवं पुस्तकें,62,live
+current-affairs,gk,Current Affairs,समसामयिकी,63,live
+static-gk,gk,Static GK,स्थिर सामान्य ज्ञान,64,live
+up-gk,gk,Uttar Pradesh GK,उत्तर प्रदेश सामान्य ज्ञान,65,live
+hi-sandhi,hindi,Sandhi,संधि,66,live
+hi-alankar-ras,hindi,Alankar and Ras,अलंकार एवं रस,67,live
+hi-paryayvachi,hindi,Synonyms (Paryayvachi),पर्यायवाची एवं अनेकार्थी,68,live
+hi-vilom,hindi,Antonyms (Vilom),विलोम,69,live
+hi-muhavare,hindi,Idioms and Proverbs,मुहावरे एवं लोकोक्तियाँ,70,live
+hi-ek-shabd,hindi,One-word Substitution,वाक्यांश के लिए एक शब्द,71,live
+hi-tatsam-tadbhav,hindi,Tatsam and Tadbhav,तत्सम एवं तद्भव,72,live
+hi-shuddhi,hindi,Sentence Correction,वाक्य शुद्धि,73,live
+hi-vartani,hindi,Spelling (Vartani),वर्तनी,74,live
+hi-vyakaran,hindi,Grammar (Parts of Speech),व्याकरण,75,live
+hi-sahitya,hindi,Hindi Literature,हिन्दी साहित्य,76,live
+hi-gadyansh,hindi,Passage (Apathit Gadyansh),अपठित गद्यांश,77,live
+eng-synonyms,english,Synonyms,पर्यायवाची,78,live
+eng-antonyms,english,Antonyms,विलोम,79,live
+eng-idioms,english,Idioms and Phrases,मुहावरे,80,live
+eng-spelling,english,Spelling,वर्तनी,81,live
+eng-fill-blanks,english,Fill in the Blanks,रिक्त स्थान,82,live
+eng-error,english,Error Spotting,त्रुटि पहचान,83,live
+eng-sentence-improvement,english,Sentence Improvement,वाक्य सुधार,84,live
+eng-voice-narration,english,Voice and Narration,वाच्य एवं कथन,85,live
+eng-cloze,english,Cloze Test,क्लोज़ टेस्ट,86,live
+basic-engg-units,basic-engg,Units and Measurements,मात्रक एवं मापन,87,live
+basic-engg-drawing,basic-engg,Engineering Drawing,अभियांत्रिकी ड्रॉइंग,88,live
+basic-engg-safety,basic-engg,Occupational Safety and Health,व्यावसायिक सुरक्षा,89,live
+basic-engg-it,basic-engg,IT Literacy,आईटी साक्षरता,90,live
+el-electrical-basics,trade-electrical,Electrical Basics,विद्युत मूल बातें,91,live
+el-machines,trade-electrical,"Motors, Generators and Transformers","मोटर, जनित्र एवं ट्रांसफॉर्मर",92,live
+el-power-systems,trade-electrical,Power Systems,शक्ति तंत्र,93,live
+el-semiconductors,trade-electrical,Semiconductors and Electronics,अर्धचालक एवं इलेक्ट्रॉनिक्स,94,live
+el-measuring,trade-electrical,Measuring Instruments,मापक यंत्र,95,live
+el-wiring-safety,trade-electrical,"Wiring, Earthing and Safety","वायरिंग, अर्थिंग एवं सुरक्षा",96,live

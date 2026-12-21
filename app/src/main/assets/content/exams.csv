@@ -1,0 +1,9 @@
+﻿id,name_en,name_hi,short_name,category_id,logo,level,status,tabs,hidden_notes
+up-si,UP Police Sub-Inspector,उत्तर प्रदेश पुलिस उप-निरीक्षक,UPSI,police,logo-up_police.png,medium,live,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+up-constable,UP Police Constable,उत्तर प्रदेश पुलिस आरक्षी,UP Constable,police,logo-up_police.png,easy,library,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+ssc-gd,SSC GD Constable,एसएससी जीडी कांस्टेबल,SSC GD,ssc,logo-ssc.png,easy,live,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+ssc-cgl,SSC CGL (Combined Graduate Level),एसएससी सीजीएल (संयुक्त स्नातक स्तर),SSC CGL,ssc,logo-ssc.png,medium,library,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+ssc-chsl,SSC CHSL (Combined Higher Secondary Level),एसएससी सीएचएसएल (संयुक्त उच्चतर माध्यमिक स्तर),SSC CHSL,ssc,logo-ssc.png,medium,library,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+rrb-group-d,RRB Group D (Level 1),आरआरबी ग्रुप डी,RRB Group D,railway,logo-railway.png,easy,live,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+rrb-alp,RRB Assistant Loco Pilot,आरआरबी सहायक लोको पायलट,RRB ALP,railway,logo-railway.png,medium,live,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,
+rrb-ntpc,RRB NTPC (Non-Technical Popular Categories),आरआरबी एनटीपीसी,RRB NTPC,railway,logo-railway.png,medium,library,mock|year|sectional|chapter|pyq_sectional|pyq_chapter|study,

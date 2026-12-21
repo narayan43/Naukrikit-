@@ -1,0 +1,5 @@
+﻿id,exam_id,stage_id,year,date,shift,title,status
+upsi-2026-03-14-s1,up-si,up-si-written,2026,2026-03-14,1,"UPSI 14 Mar 2026, Shift 1",live
+ssc-gd-2023-02-01-s1,ssc-gd,ssc-gd-cbe,2023,2023-02-01,1,"SSC GD 2022 cycle, 1 Feb 2023, Shift 1",live
+rrb-group-d-2025-11-27-s1,rrb-group-d,rrb-group-d-cbt,2025,2025-11-27,1,"RRB Group D 27 Nov 2025, Shift 1",live
+rrb-alp-cbt2-2026-07-28-s2,rrb-alp,rrb-alp-cbt2,2026,2026-07-28,2,"RRB ALP CBT-2 28 Jul 2026, Shift 2 (Electrical trade)",live

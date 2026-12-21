@@ -1,0 +1,47 @@
+﻿stage_id,section_id,name_en,name_hi,question_count,subject_ids,part_code,part_name_en,part_name_hi,part_duration_min
+up-si-written,hindi,General Hindi,सामान्य हिन्दी,40,hindi,,,,
+up-si-written,law-gk,"Law, Constitution & GK",मूलविधि/संविधान/सामान्य ज्ञान,40,gk science,,,,
+up-si-written,numerical,Numerical & Mental Ability,संख्यात्मक एवं मानसिक योग्यता,40,maths reasoning,,,,
+up-si-written,reasoning,Mental Aptitude / IQ / Reasoning,मानसिक अभिरुचि / बुद्धिलब्धि / तार्किक क्षमता,40,reasoning maths,,,,
+up-constable-written,gk,General Knowledge,सामान्य ज्ञान,38,gk science,,,,
+up-constable-written,hindi,General Hindi,सामान्य हिन्दी,37,hindi,,,,
+up-constable-written,numerical,Numerical & Mental Ability,संख्यात्मक एवं मानसिक योग्यता,38,maths reasoning,,,,
+up-constable-written,reasoning,Mental Aptitude / IQ / Reasoning,मानसिक अभिरुचि / बुद्धिलब्धि / तर्क,37,reasoning,,,,
+ssc-gd-cbe,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,20,reasoning,,,,
+ssc-gd-cbe,gk,General Knowledge & Awareness,सामान्य ज्ञान एवं जागरूकता,20,gk science,,,,
+ssc-gd-cbe,maths,Elementary Mathematics,प्रारंभिक गणित,20,maths,,,,
+ssc-gd-cbe,english,English,अंग्रेज़ी,20,english,,,,
+ssc-gd-cbe,hindi,Hindi,हिन्दी,20,hindi,,,,
+ssc-cgl-tier1,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,25,reasoning,,,,
+ssc-cgl-tier1,gk,General Awareness,सामान्य जागरूकता,25,gk science,,,,
+ssc-cgl-tier1,maths,Quantitative Aptitude,मात्रात्मक योग्यता,25,maths,,,,
+ssc-cgl-tier1,english,English Comprehension,अंग्रेज़ी बोध,25,english,,,,
+ssc-cgl-tier2,maths,Mathematical Abilities,गणितीय क्षमता,30,maths,S1,Section I,खंड I,60
+ssc-cgl-tier2,reasoning,Reasoning & General Intelligence,तर्क एवं सामान्य बुद्धि,30,reasoning,S1,Section I,खंड I,60
+ssc-cgl-tier2,english,English Language & Comprehension,अंग्रेज़ी भाषा एवं बोध,45,english,S2,Section II,खंड II,60
+ssc-cgl-tier2,gk,General Awareness,सामान्य जागरूकता,25,gk science,S2,Section II,खंड II,60
+ssc-chsl-tier1,reasoning,General Intelligence,सामान्य बुद्धि,25,reasoning,,,,
+ssc-chsl-tier1,english,English Language,अंग्रेज़ी भाषा,25,english,,,,
+ssc-chsl-tier1,maths,Quantitative Aptitude,मात्रात्मक योग्यता,25,maths,,,,
+ssc-chsl-tier1,gk,General Awareness,सामान्य जागरूकता,25,gk science,,,,
+ssc-chsl-tier2,maths,Mathematical Abilities,गणितीय क्षमता,30,maths,S1,Section I,खंड I,60
+ssc-chsl-tier2,reasoning,Reasoning & General Intelligence,तर्क एवं सामान्य बुद्धि,30,reasoning,S1,Section I,खंड I,60
+ssc-chsl-tier2,english,English Language & Comprehension,अंग्रेज़ी भाषा एवं बोध,40,english,S2,Section II,खंड II,60
+ssc-chsl-tier2,gk,General Awareness,सामान्य जागरूकता,20,gk science,S2,Section II,खंड II,60
+rrb-group-d-cbt,maths,Mathematics,गणित,25,maths,,,,
+rrb-group-d-cbt,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,30,reasoning,,,,
+rrb-group-d-cbt,science,General Science,सामान्य विज्ञान,25,science,,,,
+rrb-group-d-cbt,ga,General Awareness & Current Affairs,सामान्य जागरूकता एवं समसामयिकी,20,gk,,,,
+rrb-alp-cbt1,maths,Mathematics,गणित,25,maths,,,,
+rrb-alp-cbt1,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,25,reasoning,,,,
+rrb-alp-cbt1,science,General Science,सामान्य विज्ञान,25,science,,,,
+rrb-alp-cbt2,maths,Mathematics,गणित,30,maths,A,Part A,भाग A,90
+rrb-alp-cbt2,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,30,reasoning,A,Part A,भाग A,90
+rrb-alp-cbt2,science-engg,Basic Science & Engineering,आधारभूत विज्ञान एवं अभियांत्रिकी,40,basic-engg science,A,Part A,भाग A,90
+rrb-alp-cbt2,trade,Trade: Electrician / Electronics,ट्रेड: इलेक्ट्रीशियन / इलेक्ट्रॉनिक्स,75,trade-electrical,B,Part B (Trade),भाग B (ट्रेड),60
+rrb-ntpc-cbt1,gk,General Awareness,सामान्य जागरूकता,40,gk science,,,,
+rrb-ntpc-cbt1,maths,Mathematics,गणित,30,maths,,,,
+rrb-ntpc-cbt1,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,30,reasoning,,,,
+rrb-ntpc-cbt2,gk,General Awareness,सामान्य जागरूकता,50,gk science,,,,
+rrb-ntpc-cbt2,maths,Mathematics,गणित,35,maths,,,,
+rrb-ntpc-cbt2,reasoning,General Intelligence & Reasoning,सामान्य बुद्धि एवं तर्क,35,reasoning,,,,

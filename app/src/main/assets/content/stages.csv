@@ -1,0 +1,13 @@
+﻿id,exam_id,code,name_en,name_hi,duration_min,marks_correct,marks_wrong,pattern_questions,choice_sections,choice_label_en,choice_label_hi,mock_source,tabs
+up-si-written,up-si,written,Written Exam,लिखित परीक्षा,120,2.5,0,160,,,,,
+up-constable-written,up-constable,written,Written Exam,लिखित परीक्षा,120,2,0.5,150,,,,,
+ssc-gd-cbe,ssc-gd,cbe,Computer Based Exam,कंप्यूटर आधारित परीक्षा,60,2,0.25,80,english hindi,Attempt English OR Hindi,अंग्रेज़ी या हिन्दी में से एक चुनें,,
+ssc-cgl-tier1,ssc-cgl,tier1,Tier 1,टियर 1,60,2,0.5,100,,,,,
+ssc-cgl-tier2,ssc-cgl,tier2,Tier 2 (Paper 1),टियर 2 (पेपर 1),120,3,1,130,,,,,
+ssc-chsl-tier1,ssc-chsl,tier1,Tier 1,टियर 1,60,2,0.5,100,,,,,
+ssc-chsl-tier2,ssc-chsl,tier2,Tier 2,टियर 2,120,3,1,120,,,,,
+rrb-group-d-cbt,rrb-group-d,cbt,CBT,सीबीटी,90,1,0.3333,100,,,,,
+rrb-alp-cbt1,rrb-alp,cbt1,CBT-1,सीबीटी-1,60,1,0.3333,75,,,,,
+rrb-alp-cbt2,rrb-alp,cbt2,CBT-2 (Part A + Part B),सीबीटी-2 (भाग A + भाग B),150,1,0.3333,175,,,,,
+rrb-ntpc-cbt1,rrb-ntpc,cbt1,CBT-1,सीबीटी-1,90,1,0.3333,100,,,,,
+rrb-ntpc-cbt2,rrb-ntpc,cbt2,CBT-2,सीबीटी-2,90,1,0.3333,120,,,,,
